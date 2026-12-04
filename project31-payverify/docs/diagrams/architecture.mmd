@@ -1,0 +1,21 @@
+flowchart LR
+  subgraph Browser["Browser - untrusted client"]
+    FW["Flutter Web app<br/>no secrets, token in memory only<br/>client validation (advisory)"]
+  end
+  subgraph Server["API host - trust boundary"]
+    API["HTTPS API (Node.js)<br/>authN: HS256 token, 15 min<br/>authZ: role from DB<br/>validation (authoritative)<br/>security headers, CORS allow-list"]
+    DOM["Domain services<br/>state machine, versioning,<br/>audit, transactional outbox"]
+    AUTO["Automation workers<br/>assignment (event + 5 s sweep)<br/>pending-review SLA sweep<br/>notification dispatcher"]
+    DB[("SQLite (WAL)<br/>reference AES-256-GCM<br/>keyed HMAC fingerprint<br/>scrypt password hashes")]
+    CFG[["Protected config<br/>.env.local / secret store<br/>keys never in source"]]
+  end
+  subgraph External["External dependency (simulated)"]
+    NS["Notification service<br/>verifies HMAC signature<br/>rejects replay, dedupes eventId"]
+  end
+  FW -- "HTTPS TLS 1.2+<br/>Bearer token" --> API
+  API --> DOM --> DB
+  AUTO --> DB
+  CFG -.-> API
+  CFG -.-> AUTO
+  AUTO -- "signed POST, timeout 3 s<br/>retry: backoff + jitter, max 4<br/>breaker after 5 failures" --> NS
+  AUTO -- "permanent failure -> dead letter + HIGH alert" --> DOM

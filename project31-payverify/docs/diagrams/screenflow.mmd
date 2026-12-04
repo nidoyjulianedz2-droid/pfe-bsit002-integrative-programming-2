@@ -1,0 +1,9 @@
+flowchart TD
+  L["Sign in<br/>states: idle, validating, loading,<br/>invalid credentials, rate limited,<br/>session-expired notice, network error"] -->|STUDENT| ST["Student: submit form + My submissions<br/>wide >= 900 px: two panes / narrow: stacked<br/>states: loading, empty, validation (client + server fields),<br/>duplicate, network, server error with reference code"]
+  L -->|VERIFIER| VQ["Verifier: My review queue<br/>states: loading, empty, error"]
+  VQ -->|select item| VR["Review panel (full reference, audited)<br/>Verify / Reject (reason) / Raise exception<br/>conflict -> reload; forbidden -> message"]
+  L -->|STAFF| SF["Staff tabs: Exceptions / Alerts /<br/>Failed notifications / Ready to close"]
+  ST -->|Acknowledge outcome| ST
+  VR -->|decision saved| VQ
+  SF -->|Return to queue, Reject, Retry, Handled manually, Close| SF
+  ST & VQ & SF -->|401 / sign out| L

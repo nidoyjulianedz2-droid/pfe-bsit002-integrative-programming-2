@@ -1,0 +1,210 @@
+{
+  "generatedAt": "2026-12-02T13:26:39.950Z",
+  "build": "week13-14-baseline",
+  "node": "v22.23.5",
+  "environment": "Linux build sandbox, localhost only, NODE_ENV=production profile, self-signed certificate (1 day)",
+  "tls": {
+    "protocol": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "certificateSubject": "localhost",
+    "authorized": true
+  },
+  "plainHttpToTlsPort": {
+    "refused": true,
+    "error": "ECONNRESET"
+  },
+  "clientWithoutTrustedCa": {
+    "rejected": true,
+    "error": "DEPTH_ZERO_SELF_SIGNED_CERT"
+  },
+  "failClosedStartup": {
+    "exitCode": 78,
+    "stderr": "{\"ts\":\"2026-12-02T13:26:39.740Z\",\"level\":\"error\",\"event\":\"server.config_invalid\",\"message\":\"Configuration error: TOKEN_SIGNING_KEY is missing or still a placeholder\"}"
+  },
+  "adverseMatrix": [
+    {
+      "id": "SEC-01",
+      "name": "Valid student token reads own submissions",
+      "request": "GET /api/v1/submissions",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "errorCode": null,
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-02",
+      "name": "No token",
+      "request": "GET /api/v1/submissions",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "UNAUTHENTICATED",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-03",
+      "name": "Altered token (role changed to STAFF in payload)",
+      "request": "GET /api/v1/alerts",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "UNAUTHENTICATED",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-04",
+      "name": "Expired token",
+      "request": "GET /api/v1/submissions",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "TOKEN_EXPIRED",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-05",
+      "name": "Token signed with an invalid key",
+      "request": "GET /api/v1/submissions",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "UNAUTHENTICATED",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-06",
+      "name": "Student calls verifier queue (forbidden role)",
+      "request": "GET /api/v1/queue",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "errorCode": "FORBIDDEN",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-07",
+      "name": "Student reads another student's submission",
+      "request": "GET /api/v1/submissions/{id}",
+      "expectedStatus": 404,
+      "actualStatus": 404,
+      "errorCode": "NOT_FOUND",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-08",
+      "name": "Verifier opens item assigned to someone else",
+      "request": "GET /api/v1/queue/{id}",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "errorCode": "NOT_ASSIGNEE",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-09",
+      "name": "Verifier calls staff dead-letter list",
+      "request": "GET /api/v1/notifications/dead-letters",
+      "expectedStatus": 403,
+      "actualStatus": 403,
+      "errorCode": "FORBIDDEN",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-10",
+      "name": "Invalid input (reference with markup, extra personal field)",
+      "request": "POST /api/v1/submissions",
+      "expectedStatus": 422,
+      "actualStatus": 422,
+      "errorCode": "VALIDATION_FAILED",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-11",
+      "name": "Wrong password",
+      "request": "POST /api/v1/auth/login",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "INVALID_CREDENTIALS",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-12",
+      "name": "Signed notification accepted",
+      "request": "POST /notify (notification service)",
+      "expectedStatus": 202,
+      "actualStatus": 202,
+      "errorCode": null,
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-13",
+      "name": "Altered notification body rejected",
+      "request": "POST /notify (notification service)",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "SIGNATURE_MISMATCH",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-14",
+      "name": "Replayed notification (timestamp 1 hour old) rejected",
+      "request": "POST /notify (notification service)",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "TIMESTAMP_OUT_OF_WINDOW",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-15",
+      "name": "Notification signed with invalid key rejected",
+      "request": "POST /notify (notification service)",
+      "expectedStatus": 401,
+      "actualStatus": 401,
+      "errorCode": "SIGNATURE_MISMATCH",
+      "result": "PASS"
+    },
+    {
+      "id": "SEC-16",
+      "name": "Exact duplicate delivery processed once",
+      "request": "POST /notify (notification service)",
+      "expectedStatus": 200,
+      "actualStatus": 200,
+      "errorCode": "DUPLICATE_IGNORED",
+      "result": "PASS"
+    }
+  ],
+  "atRest": {
+    "refCiphertextPrefix": "v1.k1.zLDYZCzHMnUk…(truncated)",
+    "fingerprintPrefix": "c24fa52869d0…",
+    "last4": "2-AA",
+    "plaintextPresentInRow": false
+  },
+  "leakCheck": {
+    "plaintextReferenceInLogs": false,
+    "passwordInLogs": false,
+    "tokenInLogs": false,
+    "studentResponseFields": [
+      "id",
+      "referenceMasked",
+      "channel",
+      "amountCentavos",
+      "paidOn",
+      "purpose",
+      "status",
+      "outcome",
+      "reasonCode",
+      "version",
+      "createdAt",
+      "updatedAt"
+    ]
+  },
+  "redactedConfig": {
+    "NODE_ENV": "production",
+    "BUILD_ID": "week13-14-baseline",
+    "PORT": "0",
+    "DB_FILE": "<temp>/sec.db",
+    "LOG_LEVEL": "info",
+    "TLS_CERT_FILE": "<temp>/c.pem",
+    "TLS_KEY_FILE": "<temp>/k.pem",
+    "TOKEN_SIGNING_KEY": "[REDACTED 32 bytes]",
+    "REF_ENCRYPTION_KEYS": "[REDACTED key ring k1, 32 bytes]",
+    "REF_FINGERPRINT_KEY": "[REDACTED 32 bytes]",
+    "NOTIFY_SIGNING_KEY": "[REDACTED 32 bytes]",
+    "NOTIFY_URL": "http://127.0.0.1:46847/notify",
+    "CORS_ORIGINS": "http://localhost:5000"
+  }
+}

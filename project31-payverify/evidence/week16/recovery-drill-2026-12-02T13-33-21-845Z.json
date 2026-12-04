@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-12-02T13:33:23.640Z",
+  "node": "v22.23.5",
+  "environment": "Linux build sandbox, single host, SQLite file database, fictional data",
+  "results": {
+    "drill1_crash_during_dependency_outage": {
+      "tPlusMs": 1472,
+      "at": "2026-12-02T13:33:23.317Z",
+      "event": "drill1.recovered",
+      "allNotificationsSent": true,
+      "distinctDeliveredForDrillItems": 6,
+      "expected": 6,
+      "restartToAllSentMs": 209,
+      "submissionsBeforeCrash": 6,
+      "submissionsAfterRecovery": 6
+    },
+    "drill2_failed_release_rollback": {
+      "tPlusMs": 1679,
+      "at": "2026-12-02T13:33:23.524Z",
+      "event": "drill2.rolled_back_to_release_N",
+      "ready": "UP",
+      "rollbackToReadyMs": 106,
+      "dataAfterRollback": {
+        "submissions": 6,
+        "outbox": 6,
+        "audit": 18,
+        "integrity": "ok"
+      },
+      "matchesBackup": true
+    },
+    "drill3_restore_from_backup": {
+      "tPlusMs": 1791,
+      "at": "2026-12-02T13:33:23.636Z",
+      "event": "drill3.restored_from_backup",
+      "ready": "UP",
+      "restoreToReadyMs": 107,
+      "restored": {
+        "submissions": 6,
+        "outbox": 6,
+        "audit": 18,
+        "integrity": "ok"
+      },
+      "matchesBackup": true
+    }
+  },
+  "timeline": [
+    {
+      "tPlusMs": 404,
+      "at": "2026-12-02T13:33:22.249Z",
+      "event": "drill1.api_started",
+      "release": "release-N (week15-hardened)",
+      "ready": "UP"
+    },
+    {
+      "tPlusMs": 600,
+      "at": "2026-12-02T13:33:22.445Z",
+      "event": "drill1.dependency_outage_injected",
+      "notificationService": "HTTP 503 on every call"
+    },
+    {
+      "tPlusMs": 1146,
+      "at": "2026-12-02T13:33:22.991Z",
+      "event": "drill1.items_verified",
+      "submissions": 6
+    },
+    {
+      "tPlusMs": 1254,
+      "at": "2026-12-02T13:33:23.099Z",
+      "event": "drill1.health_during_outage",
+      "readiness": {
+        "status": "DEGRADED",
+        "checks": {
+          "database": "UP",
+          "notificationDispatch": "PAUSED"
+        }
+      },
+      "outbox": {
+        "PENDING": 6
+      },
+      "dispatcher": {
+        "sent": 0,
+        "retried": 3,
+        "deadLettered": 0,
+        "attempts": 3
+      }
+    },
+    {
+      "tPlusMs": 1261,
+      "at": "2026-12-02T13:33:23.106Z",
+      "event": "drill1.api_killed_SIGKILL",
+      "dbAfterCrash": {
+        "submissions": 6,
+        "outbox": 6,
+        "audit": 18,
+        "integrity": "ok"
+      },
+      "outboxAtCrash": {
+        "PENDING": 6
+      }
+    },
+    {
+      "tPlusMs": 1262,
+      "at": "2026-12-02T13:33:23.107Z",
+      "event": "drill1.dependency_restored"
+    },
+    {
+      "tPlusMs": 1371,
+      "at": "2026-12-02T13:33:23.216Z",
+      "event": "drill1.api_restarted_same_database",
+      "ready": "UP",
+      "restartToReadyMs": 109
+    },
+    {
+      "tPlusMs": 1472,
+      "at": "2026-12-02T13:33:23.317Z",
+      "event": "drill1.recovered",
+      "allNotificationsSent": true,
+      "distinctDeliveredForDrillItems": 6,
+      "expected": 6,
+      "restartToAllSentMs": 209,
+      "submissionsBeforeCrash": 6,
+      "submissionsAfterRecovery": 6
+    },
+    {
+      "tPlusMs": 1474,
+      "at": "2026-12-02T13:33:23.319Z",
+      "event": "drill2.backup_taken",
+      "method": "VACUUM INTO",
+      "backupCounts": {
+        "submissions": 6,
+        "outbox": 6,
+        "audit": 18,
+        "integrity": "ok"
+      }
+    },
+    {
+      "tPlusMs": 1572,
+      "at": "2026-12-02T13:33:23.417Z",
+      "event": "drill2.release_N+1_failed_closed",
+      "exitCode": 78,
+      "readyProbe": "no listener (refused)"
+    },
+    {
+      "tPlusMs": 1679,
+      "at": "2026-12-02T13:33:23.524Z",
+      "event": "drill2.rolled_back_to_release_N",
+      "ready": "UP",
+      "rollbackToReadyMs": 106,
+      "dataAfterRollback": {
+        "submissions": 6,
+        "outbox": 6,
+        "audit": 18,
+        "integrity": "ok"
+      },
+      "matchesBackup": true
+    },
+    {
+      "tPlusMs": 1684,
+      "at": "2026-12-02T13:33:23.529Z",
+      "event": "drill3.destructive_change_applied",
+      "simulated": "bad migration deleted half of notification_outbox",
+      "afterDamage": {
+        "submissions": 6,
+        "outbox": 3,
+        "audit": 18,
+        "integrity": "ok"
+      },
+      "detectedByVerification": true
+    },
+    {
+      "tPlusMs": 1791,
+      "at": "2026-12-02T13:33:23.636Z",
+      "event": "drill3.restored_from_backup",
+      "ready": "UP",
+      "restoreToReadyMs": 107,
+      "restored": {
+        "submissions": 6,
+        "outbox": 6,
+        "audit": 18,
+        "integrity": "ok"
+      },
+      "matchesBackup": true
+    }
+  ]
+}

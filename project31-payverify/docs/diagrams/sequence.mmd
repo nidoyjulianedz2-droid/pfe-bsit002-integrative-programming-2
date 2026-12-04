@@ -1,0 +1,29 @@
+sequenceDiagram
+  autonumber
+  actor S as Student (Flutter Web)
+  participant A as API
+  participant D as Database
+  participant W as Automation workers
+  actor V as Verifier (Flutter Web)
+  participant N as Notification service
+  S->>A: POST /submissions (Idempotency-Key, Bearer)
+  A->>A: validate, normalize, fingerprint (HMAC)
+  A->>D: insert (encrypted reference) + audit [one transaction]
+  A-->>S: 201 QUEUED (masked reference)
+  A->>W: kick assignment (event)
+  W->>D: assign to least-loaded verifier (compare-and-set)
+  V->>A: GET /queue, GET /queue/{id}
+  A->>D: decrypt reference for assignee only + audit VIEW_FULL_REFERENCE
+  V->>A: POST /decision VERIFY (version)
+  A->>D: status VERIFIED + audit + outbox row [one transaction]
+  W->>D: claim due outbox row (lease)
+  W->>N: POST signed status (masked ref, no amount)
+  alt 2xx
+    W->>D: SENT
+  else 5xx / timeout / network
+    W->>D: PENDING, next attempt after backoff + jitter
+  else 4xx (e.g. 422 no contact) or attempts exhausted
+    W->>D: DEAD + HIGH alert for staff (human action)
+  end
+  S->>A: POST /acknowledge (version)
+  Note over A,D: Staff closes ACKNOWLEDGED items

@@ -1,0 +1,62 @@
+# Test run 20261202T132538Z | commit d8d12d5 (week13-14-baseline) | node v22.23.5
+▶ Retry policy (unit)
+  ✔ AT-01 classifies failures (0.406226ms)
+  ✔ AT-02 backoff is exponential, capped, and jittered (0.117601ms)
+  ✔ AT-03 retries are bounded (0.122318ms)
+✔ Retry policy (unit) (1.344935ms)
+▶ Automation (integration)
+  ✔ AT-04 assignment balances load across verifiers (least-loaded first) (16.343269ms)
+  ✔ AT-05 assignment respects the per-verifier cap and leaves overflow QUEUED (3.507227ms)
+  ✔ AT-06 pending-review alert raised once when SLA is exceeded, and auto-closed after decision (8.868486ms)
+  ✔ AT-07 successful notification is sent once, signed, and contains no amount or full reference (9.488921ms)
+  ✔ AT-08 transient failure (2 x HTTP 503) is recovered by bounded retry (84.211163ms)
+  ✔ AT-09 permanent failure (recipient unreachable, HTTP 422) is dead-lettered without retry and routed to staff (8.631358ms)
+  ✔ AT-10 retries exhausted (persistent 503) end in dead letter after exactly maxAttempts (133.289693ms)
+  ✔ AT-11 timeout is treated as transient and retried (711.199732ms)
+  ✔ AT-12 staff manual retry of a dead letter delivers after the cause is fixed (113.305933ms)
+  ✔ AT-13 circuit breaker opens after consecutive transient failures and readiness reports DEGRADED (135.256403ms)
+✔ Automation (integration) (1557.39518ms)
+▶ Submission validation rules (unit)
+  ✔ VT-01 valid input passes and the reference is normalized (1.242712ms)
+  ✔ VT-02 reference rejected: empty (0.203309ms)
+  ✔ VT-02 reference rejected: too short (7) (0.076ms)
+  ✔ VT-02 reference rejected: too long (31) (0.07026ms)
+  ✔ VT-02 reference rejected: bad chars (0.126257ms)
+  ✔ VT-02 reference rejected: leading hyphen (0.056692ms)
+  ✔ VT-02 reference rejected: double hyphen (0.086112ms)
+  ✔ VT-02 reference rejected: fewer than 4 digits (0.100397ms)
+  ✔ BT-01 reference length boundaries 8 and 30 are accepted (0.256391ms)
+  ✔ BT-02 amount boundaries: 99 rejected, 100 accepted, 20,000,000 accepted, 20,000,001 rejected (0.245252ms)
+  ✔ VT-03 amount must be an integer number of centavos (0.094115ms)
+  ✔ BT-03 date boundaries: today ok, tomorrow rejected, 90 days ago ok, 91 days ago rejected (Manila time) (0.081477ms)
+  ✔ BT-04 Manila day boundary: 23:30 UTC on Nov 9 is already Nov 10 in Manila (0.041781ms)
+  ✔ VT-04 impossible calendar date is rejected (0.041495ms)
+  ✔ VT-05 unknown channel / purpose rejected (0.052731ms)
+  ✔ VT-06 unknown fields are rejected (data minimization: no payer name, account number, etc.) (0.069099ms)
+  ✔ VT-07 decision rules: REJECT needs a reason, VERIFY must not carry one, remark length capped (0.191967ms)
+✔ Submission validation rules (unit) (4.004058ms)
+▶ Validation through the API
+  ✔ VT-08 invalid submission returns 422 with field messages and stores nothing (8.232589ms)
+  ✔ VT-09 malformed JSON returns 400 (9.229544ms)
+  ✔ VT-10 missing Idempotency-Key returns 400 (2.631059ms)
+  ✔ VT-11 non-UUID id in path returns 404, unknown route 404, wrong method 405 (6.370505ms)
+✔ Validation through the API (258.868084ms)
+▶ Workflow
+  ✔ FT-01 complete normal path: submit -> assign -> verify -> notify -> acknowledge -> close (25.153539ms)
+  ✔ FT-02 reject path records reason and allows resubmission of the same reference (9.347555ms)
+  ✔ FT-03 exception path: verifier raises exception, staff requeues, item is reassigned (9.017532ms)
+  ✔ FT-04 idempotent retry of the same submission returns the original record (no duplicate) (5.097429ms)
+  ✔ FT-05 duplicate reference by same student is refused with 409 (3.706605ms)
+  ✔ FT-06 duplicate reference by a different student is held as EXCEPTION with a staff alert, without disclosing the other record (7.65335ms)
+  ✔ FT-07 invalid transition is refused (acknowledge before decision) (3.036915ms)
+  ✔ FT-08 stale version is refused (optimistic concurrency) (4.518326ms)
+  ✔ FT-09 empty state: a student with no submissions gets an empty list (30.589717ms)
+✔ Workflow (412.215664ms)
+ℹ tests 43
+ℹ suites 5
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2546.45435

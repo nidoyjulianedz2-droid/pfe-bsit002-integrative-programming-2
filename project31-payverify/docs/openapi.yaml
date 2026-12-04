@@ -1,0 +1,614 @@
+openapi: 3.1.1
+info:
+  title: PayVerify - Payment Verification Queue API
+  version: 1.0.0
+  summary: Project 31 backend API (prototype, controlled test environment only)
+  description: |
+    Controlled review of submitted payment references by students, cashiers/verifiers and service staff.
+
+    * All `/api/v1` endpoints except `/auth/login` need `Authorization: Bearer <accessToken>`.
+    * Authorization is decided on the server from the database role, not only the token.
+    * Errors use one envelope: `{ "error": { "code", "message", "correlationId", "fields"? } }`.
+      Server errors never include internal details; quote the `correlationId` when reporting a problem.
+    * Every response carries `X-Correlation-Id`. Clients may send their own (8-64 chars, letters/digits/hyphens).
+    * Request bodies must be `application/json` and at most `MAX_BODY_BYTES` (16 KB default).
+    * State-changing calls on a submission require the current `version` (optimistic concurrency).
+  license:
+    name: Course project - not for production use
+servers:
+  - url: https://localhost:8443
+    description: Local development (self-signed certificate)
+tags:
+  - name: Health
+  - name: Auth
+  - name: Student
+  - name: Verifier
+  - name: Staff
+security:
+  - bearerAuth: []
+paths:
+  /health/live:
+    get:
+      tags: [Health]
+      summary: Liveness - process is running
+      security: []
+      responses:
+        '200':
+          description: Alive
+          content:
+            application/json:
+              schema: { type: object, properties: { status: { const: UP } } }
+  /health/ready:
+    get:
+      tags: [Health]
+      summary: Readiness - database reachable; reports DEGRADED while notification dispatch is paused by the circuit breaker
+      security: []
+      responses:
+        '200':
+          description: Ready (UP or DEGRADED)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+        '503':
+          description: Not ready (database unavailable)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Readiness' }
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in and receive a short-lived access token (15 minutes default)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Signed in
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '401': { $ref: '#/components/responses/InvalidCredentials' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current token
+      responses:
+        '204': { description: Signed out }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /api/v1/me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /api/v1/submissions:
+    post:
+      tags: [Student]
+      summary: Submit a payment reference (role STUDENT)
+      description: |
+        Validates, encrypts the reference, checks for duplicates with a keyed fingerprint, and queues the item.
+        If another student's active submission has the same reference, the new item is created in status
+        `EXCEPTION` for staff review (the student is not told whose record matched).
+        Repeating the request with the same `Idempotency-Key` returns the original record (200, `Idempotent-Replay: true`).
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmissionRequest' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudentSubmission' }
+        '200':
+          description: Idempotent replay of an earlier identical request
+          headers:
+            Idempotent-Replay: { schema: { const: 'true' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudentSubmission' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+    get:
+      tags: [Student]
+      summary: List my submissions (newest first, max 100)
+      responses:
+        '200':
+          description: Own submissions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/StudentSubmission' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/submissions/{id}:
+    get:
+      tags: [Student]
+      summary: Get one of my submissions (other students' records return 404)
+      parameters: [{ $ref: '#/components/parameters/SubmissionId' }]
+      responses:
+        '200':
+          description: Submission
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudentSubmission' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/submissions/{id}/acknowledge:
+    post:
+      tags: [Student]
+      summary: Acknowledge a VERIFIED or REJECTED outcome
+      parameters: [{ $ref: '#/components/parameters/SubmissionId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionOnly' }
+      responses:
+        '200':
+          description: Acknowledged
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StudentSubmission' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /api/v1/queue:
+    get:
+      tags: [Verifier]
+      summary: My assigned items in PENDING_REVIEW (role VERIFIER)
+      responses:
+        '200':
+          description: Assigned queue
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/StaffSubmission' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/queue/{id}:
+    get:
+      tags: [Verifier]
+      summary: Review detail including the decrypted full reference (assigned verifier only; audited)
+      parameters: [{ $ref: '#/components/parameters/SubmissionId' }]
+      responses:
+        '200':
+          description: Review detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewDetail' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/queue/{id}/decision:
+    post:
+      tags: [Verifier]
+      summary: Verify, reject (with reason) or raise an exception
+      parameters: [{ $ref: '#/components/parameters/SubmissionId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionRequest' }
+      responses:
+        '200':
+          description: Decision recorded; a status notification is queued for the student
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffSubmission' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /api/v1/staff/submissions:
+    get:
+      tags: [Staff]
+      summary: List submissions by status (role STAFF)
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/Status', default: EXCEPTION }
+      responses:
+        '200':
+          description: Submissions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/StaffSubmission' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /api/v1/staff/submissions/{id}/audit:
+    get:
+      tags: [Staff]
+      summary: Audit trail of one submission
+      parameters: [{ $ref: '#/components/parameters/SubmissionId' }]
+      responses:
+        '200':
+          description: Audit events in order
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/AuditEvent' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/staff/submissions/{id}/resolve:
+    post:
+      tags: [Staff]
+      summary: Resolve an EXCEPTION - return to queue or reject
+      parameters: [{ $ref: '#/components/parameters/SubmissionId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResolveRequest' }
+      responses:
+        '200':
+          description: Resolved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffSubmission' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+  /api/v1/staff/submissions/{id}/close:
+    post:
+      tags: [Staff]
+      summary: Close an ACKNOWLEDGED submission
+      parameters: [{ $ref: '#/components/parameters/SubmissionId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VersionOnly' }
+      responses:
+        '200':
+          description: Closed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StaffSubmission' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/alerts:
+    get:
+      tags: [Staff]
+      summary: Open alerts (overdue review, duplicate reference, exception raised, notification dead letter)
+      responses:
+        '200':
+          description: Open alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Alert' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/alerts/{alertId}/acknowledge:
+    post:
+      tags: [Staff]
+      summary: Acknowledge an open alert
+      parameters:
+        - { name: alertId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '204': { description: Acknowledged }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/notifications/dead-letters:
+    get:
+      tags: [Staff]
+      summary: Status notifications that could not be delivered (need human action)
+      responses:
+        '200':
+          description: Dead letters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/DeadLetter' } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/notifications/dead-letters/{dlId}/retry:
+    post:
+      tags: [Staff]
+      summary: Re-queue a dead-lettered notification after the cause is fixed
+      parameters:
+        - { name: dlId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Re-queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeadLetter' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/notifications/dead-letters/{dlId}/resolve:
+    post:
+      tags: [Staff]
+      summary: Mark a dead-lettered notification as handled manually (e.g. student informed in person)
+      parameters:
+        - { name: dlId, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Resolved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeadLetter' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/metrics:
+    get:
+      tags: [Staff]
+      summary: Operational metrics (request latency, queue depth, outbox, alerts, process resources)
+      responses:
+        '200':
+          description: Metrics snapshot
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Metrics' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT (HS256, 15 min)
+  parameters:
+    SubmissionId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID chosen by the client per submission attempt; reuse it when retrying the same attempt.
+      schema: { type: string, format: uuid }
+  schemas:
+    Status:
+      type: string
+      enum: [QUEUED, PENDING_REVIEW, VERIFIED, REJECTED, EXCEPTION, ACKNOWLEDGED, CLOSED]
+    Channel:
+      type: string
+      enum: [GCASH, MAYA, BANK_DEPOSIT, ONLINE_BANKING, OVER_THE_COUNTER]
+    Purpose:
+      type: string
+      enum: [TUITION, MISCELLANEOUS, LABORATORY, OTHER]
+    RejectionReason:
+      type: string
+      enum: [REFERENCE_NOT_FOUND, AMOUNT_MISMATCH, DATE_MISMATCH, CHANNEL_MISMATCH, OTHER]
+    ExceptionReason:
+      type: string
+      enum: [DUPLICATE_REFERENCE, PARTIAL_PAYMENT, UNREADABLE_RECORD, NEEDS_SUPERVISOR, OTHER]
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [username, password]
+      properties:
+        username: { type: string, pattern: '^[a-z0-9._-]{3,40}$' }
+        password: { type: string, minLength: 1, maxLength: 128, format: password }
+    LoginResponse:
+      type: object
+      properties:
+        accessToken: { type: string }
+        tokenType: { const: Bearer }
+        expiresAt: { type: string, format: date-time }
+        user: { $ref: '#/components/schemas/User' }
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        displayName: { type: string }
+        role: { type: string, enum: [STUDENT, VERIFIER, STAFF] }
+    SubmissionRequest:
+      type: object
+      additionalProperties: false
+      required: [reference, channel, amountCentavos, paidOn, purpose]
+      description: Only these fields are accepted (data minimization). Unknown fields are rejected with 422.
+      properties:
+        reference:
+          type: string
+          minLength: 8
+          maxLength: 30
+          pattern: '^[A-Za-z0-9][A-Za-z0-9-]{6,28}[A-Za-z0-9]$'
+          description: Trimmed and upper-cased by the server; single hyphens only; at least 4 digits.
+          examples: ['GC-20261110-0001']
+        channel: { $ref: '#/components/schemas/Channel' }
+        amountCentavos: { type: integer, minimum: 100, maximum: 20000000, description: 'PHP 1.00 to PHP 200,000.00 in centavos' }
+        paidOn: { type: string, format: date, description: 'Not in the future and not older than 90 days (Asia/Manila date)' }
+        purpose: { $ref: '#/components/schemas/Purpose' }
+    StudentSubmission:
+      type: object
+      description: Student view - masked reference only; no verifier identity, ciphertext or fingerprint.
+      properties:
+        id: { type: string, format: uuid }
+        referenceMasked: { type: string, examples: ['••••0001'] }
+        channel: { $ref: '#/components/schemas/Channel' }
+        amountCentavos: { type: integer }
+        paidOn: { type: string, format: date }
+        purpose: { $ref: '#/components/schemas/Purpose' }
+        status: { $ref: '#/components/schemas/Status' }
+        outcome: { type: [string, 'null'], enum: [VERIFIED, REJECTED, null] }
+        reasonCode: { type: [string, 'null'], description: 'Rejection reason; hidden while in EXCEPTION' }
+        version: { type: integer, minimum: 1 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    StaffSubmission:
+      allOf:
+        - $ref: '#/components/schemas/StudentSubmission'
+        - type: object
+          properties:
+            remark: { type: [string, 'null'] }
+            studentId: { type: string, format: uuid }
+            assignedTo: { type: [string, 'null'], format: uuid }
+            duplicateOf: { type: [string, 'null'], format: uuid }
+    ReviewDetail:
+      allOf:
+        - $ref: '#/components/schemas/StaffSubmission'
+        - type: object
+          properties:
+            reference: { type: string, description: 'Decrypted full reference; each read is audited (VIEW_FULL_REFERENCE)' }
+    DecisionRequest:
+      type: object
+      additionalProperties: false
+      required: [decision, version]
+      properties:
+        decision: { type: string, enum: [VERIFY, REJECT, EXCEPTION] }
+        reasonCode:
+          description: Required for REJECT (RejectionReason) and EXCEPTION (ExceptionReason); not allowed for VERIFY.
+          oneOf: [{ $ref: '#/components/schemas/RejectionReason' }, { $ref: '#/components/schemas/ExceptionReason' }]
+        remark: { type: string, maxLength: 200 }
+        version: { type: integer, minimum: 1 }
+    ResolveRequest:
+      type: object
+      additionalProperties: false
+      required: [action, version]
+      properties:
+        action: { type: string, enum: [REQUEUE, REJECT] }
+        reasonCode: { $ref: '#/components/schemas/RejectionReason' }
+        remark: { type: string, maxLength: 200 }
+        version: { type: integer, minimum: 1 }
+    VersionOnly:
+      type: object
+      additionalProperties: false
+      required: [version]
+      properties:
+        version: { type: integer, minimum: 1 }
+    AuditEvent:
+      type: object
+      properties:
+        action: { type: string, examples: [SUBMIT, AUTO_ASSIGN, VIEW_FULL_REFERENCE, DECISION_VERIFY, ACKNOWLEDGE, CLOSE] }
+        actorRole: { type: [string, 'null'] }
+        fromStatus: { type: [string, 'null'] }
+        toStatus: { type: [string, 'null'] }
+        at: { type: string, format: date-time }
+    Alert:
+      type: object
+      properties:
+        id: { type: integer }
+        type: { type: string, enum: [PENDING_REVIEW_OVERDUE, DUPLICATE_REFERENCE, EXCEPTION_RAISED, NOTIFICATION_DEAD_LETTER] }
+        submissionId: { type: [string, 'null'], format: uuid }
+        severity: { type: string, enum: [WARNING, HIGH] }
+        status: { const: OPEN }
+        detail: { type: [object, 'null'] }
+        createdAt: { type: string, format: date-time }
+    DeadLetter:
+      type: object
+      properties:
+        id: { type: integer }
+        eventId: { type: string, format: uuid }
+        submissionId: { type: string, format: uuid }
+        status: { type: string, enum: [DEAD, PENDING, RESOLVED] }
+        notifiedStatus: { $ref: '#/components/schemas/Status' }
+        referenceMasked: { type: string }
+        attempts: { type: integer }
+        lastError: { type: [string, 'null'], examples: [HTTP_422, HTTP_503, TIMEOUT] }
+        lastHttpStatus: { type: [integer, 'null'] }
+        updatedAt: { type: string, format: date-time }
+    Readiness:
+      type: object
+      properties:
+        status: { type: string, enum: [UP, DEGRADED, DOWN] }
+        checks: { type: object, additionalProperties: { type: string } }
+    Metrics:
+      type: object
+      properties:
+        build: { type: string }
+        uptimeSeconds: { type: integer }
+        http: { type: object }
+        queue: { type: object, properties: { byStatus: { type: object }, depth: { type: integer } } }
+        notifications: { type: object }
+        alerts: { type: object, properties: { open: { type: integer } } }
+        process: { type: object }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, correlationId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            correlationId: { type: string }
+            fields: { type: object, additionalProperties: { type: string } }
+  responses:
+    BadRequest:
+      description: Malformed JSON (MALFORMED_JSON) or missing Idempotency-Key (IDEMPOTENCY_KEY_REQUIRED)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ValidationFailed:
+      description: VALIDATION_FAILED with per-field messages
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthenticated:
+      description: UNAUTHENTICATED (missing, altered, wrong-key or revoked token) or TOKEN_EXPIRED
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    InvalidCredentials:
+      description: INVALID_CREDENTIALS (same message for unknown user and wrong password)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Forbidden:
+      description: FORBIDDEN (wrong role) or NOT_ASSIGNEE (item assigned to another verifier)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    NotFound:
+      description: NOT_FOUND (also returned for other students' records)
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Conflict:
+      description: INVALID_TRANSITION, VERSION_CONFLICT, DUPLICATE_REFERENCE or IDEMPOTENCY_KEY_REUSED
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    RateLimited:
+      description: RATE_LIMITED - too many failed sign-ins for this username
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds until sign-in is allowed again }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    PayloadTooLarge:
+      description: PAYLOAD_TOO_LARGE
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    UnsupportedMediaType:
+      description: UNSUPPORTED_MEDIA_TYPE - body must be application/json
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }

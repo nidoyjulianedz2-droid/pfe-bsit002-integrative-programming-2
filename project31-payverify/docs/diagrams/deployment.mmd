@@ -1,0 +1,14 @@
+flowchart LR
+  subgraph EnvA["Env A - development profile"]
+    A1["flutter run -d chrome :5000"] --> A2["API HTTP :8443<br/>LOG_LEVEL=debug"] --> A3[("SQLite file")]
+    A2 --> A4["notify-sim :4100"]
+  end
+  subgraph EnvB["Env B - staging-like profile (measured)"]
+    B1["flutter build web --release<br/>served as static files"] --> B2["API HTTPS TLS 1.3<br/>NODE_ENV=production, info logs<br/>fail-closed config"] --> B3[("SQLite file (WAL)<br/>VACUUM INTO backup")]
+    B2 --> B4["notify-sim (HMAC)"]
+  end
+  subgraph Future["Recommended production (not built)"]
+    C1["CDN / static hosting"] --> C2["Reverse proxy TLS + WAF"] --> C3["2+ API instances"] --> C4[("PostgreSQL managed,<br/>PITR backups")]
+    C3 --> C5["Managed secret store / KMS"]
+    C3 --> C6["Real email/SMS provider"]
+  end

@@ -1,0 +1,663 @@
+{
+  "label": "env B / peak",
+  "disclaimer": "Local, single-machine test of a prototype. Not evidence of production capacity.",
+  "startedAt": "2026-12-02T13:31:42.972Z",
+  "durationSeconds": 45.6,
+  "environment": {
+    "name": "B - staging-like profile (HTTPS TLS 1.3 self-signed, NODE_ENV=production, info logging)",
+    "machine": "2 vCPU (Intel(R) Xeon(R) Processor @ 2.30GHz), 7.8 GB RAM, linux 6.18.44-fc-v1098",
+    "node": "v22.23.5",
+    "database": "SQLite file (WAL) on local disk",
+    "clientAndServerOnSameHost": true,
+    "build": "week15-hardened"
+  },
+  "workload": {
+    "profile": "peak",
+    "students": 50,
+    "studentThinkMs": 250,
+    "verifiers": 4,
+    "verifierThinkMs": 500,
+    "mix": "student: submit, then 3 x (list own, get one) with think time; verifier: poll queue, open detail, decide (85% verify / 15% reject); staff: /metrics + /health/ready every 1 s"
+  },
+  "login": {
+    "count": 55,
+    "p50": 28.1,
+    "p95": 32.7,
+    "note": "scrypt password hashing; measured before the timed window"
+  },
+  "totals": {
+    "requests": 10060,
+    "throughputRps": 220.5,
+    "p50": 0.8,
+    "p95": 2.9,
+    "p99": 17.9,
+    "max": 163.3,
+    "serverErrors5xx": 0,
+    "transportErrors": 0,
+    "errorRatePct": 0,
+    "expectedConflicts409": 0
+  },
+  "operations": {
+    "submit": {
+      "count": 1303,
+      "p50": 1.6,
+      "p95": 7.2,
+      "p99": 121,
+      "max": 147.2,
+      "statusCodes": {
+        "201": 1303
+      }
+    },
+    "queue_list": {
+      "count": 360,
+      "p50": 1.6,
+      "p95": 3.9,
+      "p99": 146,
+      "max": 163.3,
+      "statusCodes": {
+        "200": 360
+      }
+    },
+    "queue_detail": {
+      "count": 360,
+      "p50": 1.2,
+      "p95": 3.9,
+      "p99": 6.9,
+      "max": 16.1,
+      "statusCodes": {
+        "200": 360
+      }
+    },
+    "decision": {
+      "count": 360,
+      "p50": 1.3,
+      "p95": 3.1,
+      "p99": 6.3,
+      "max": 19.9,
+      "statusCodes": {
+        "200": 360
+      }
+    },
+    "list_own": {
+      "count": 3849,
+      "p50": 0.8,
+      "p95": 2.4,
+      "p99": 8.3,
+      "max": 69.6,
+      "statusCodes": {
+        "200": 3849
+      }
+    },
+    "get_own": {
+      "count": 3828,
+      "p50": 0.7,
+      "p95": 2.1,
+      "p99": 5.5,
+      "max": 61.8,
+      "statusCodes": {
+        "200": 3828
+      }
+    }
+  },
+  "resources": {
+    "rssMbMax": 134.2,
+    "rssMbStart": 76.4,
+    "rssMbEnd": 134.2,
+    "cpuPctAvg": 19.1,
+    "cpuPctMax": 27.8,
+    "note": "CPU % of one core for the API process"
+  },
+  "health": {
+    "samples": 45,
+    "notUpSamples": 0,
+    "healthCheckMsP95": 4.4
+  },
+  "backlogAtEnd": {
+    "queueDepth": 943,
+    "notificationsPendingAfter1_5s": 0,
+    "notificationsSent": 360,
+    "deadLetters": 0
+  },
+  "monitorTimeline": [
+    {
+      "t": "2026-12-02T13:31:42.992Z",
+      "ready": "UP",
+      "healthMs": 167.8,
+      "rssMb": 76.4,
+      "heapUsedMb": 8.4,
+      "cpuPct": null,
+      "queueDepth": 47,
+      "outboxPending": 3,
+      "sent": 0,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:44.160Z",
+      "ready": "UP",
+      "healthMs": 3.6,
+      "rssMb": 97,
+      "heapUsedMb": 10.8,
+      "cpuPct": 17.8,
+      "queueDepth": 41,
+      "outboxPending": 0,
+      "sent": 9,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:45.164Z",
+      "ready": "UP",
+      "healthMs": 1.8,
+      "rssMb": 98.8,
+      "heapUsedMb": 12.1,
+      "cpuPct": 27.8,
+      "queueDepth": 81,
+      "outboxPending": 0,
+      "sent": 17,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:46.167Z",
+      "ready": "UP",
+      "healthMs": 1.2,
+      "rssMb": 99.2,
+      "heapUsedMb": 13.2,
+      "cpuPct": 21.3,
+      "queueDepth": 76,
+      "outboxPending": 0,
+      "sent": 26,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:47.168Z",
+      "ready": "UP",
+      "healthMs": 1.6,
+      "rssMb": 99.7,
+      "heapUsedMb": 11.9,
+      "cpuPct": 22.8,
+      "queueDepth": 114,
+      "outboxPending": 0,
+      "sent": 34,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:48.170Z",
+      "ready": "UP",
+      "healthMs": 1.7,
+      "rssMb": 100.1,
+      "heapUsedMb": 12.6,
+      "cpuPct": 19.1,
+      "queueDepth": 120,
+      "outboxPending": 0,
+      "sent": 41,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:49.172Z",
+      "ready": "UP",
+      "healthMs": 1.3,
+      "rssMb": 100.4,
+      "heapUsedMb": 12.7,
+      "cpuPct": 23.7,
+      "queueDepth": 146,
+      "outboxPending": 1,
+      "sent": 51,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:50.174Z",
+      "ready": "UP",
+      "healthMs": 6.3,
+      "rssMb": 101.2,
+      "heapUsedMb": 11.9,
+      "cpuPct": 20.1,
+      "queueDepth": 172,
+      "outboxPending": 0,
+      "sent": 60,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:51.180Z",
+      "ready": "UP",
+      "healthMs": 1.1,
+      "rssMb": 101.4,
+      "heapUsedMb": 14.1,
+      "cpuPct": 14.2,
+      "queueDepth": 183,
+      "outboxPending": 0,
+      "sent": 68,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:52.183Z",
+      "ready": "UP",
+      "healthMs": 3,
+      "rssMb": 101.8,
+      "heapUsedMb": 13.2,
+      "cpuPct": 23.3,
+      "queueDepth": 218,
+      "outboxPending": 1,
+      "sent": 74,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:53.187Z",
+      "ready": "UP",
+      "healthMs": 1.8,
+      "rssMb": 106.3,
+      "heapUsedMb": 19,
+      "cpuPct": 22.3,
+      "queueDepth": 221,
+      "outboxPending": 1,
+      "sent": 83,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:54.188Z",
+      "ready": "UP",
+      "healthMs": 1.7,
+      "rssMb": 109.9,
+      "heapUsedMb": 15.5,
+      "cpuPct": 18.8,
+      "queueDepth": 256,
+      "outboxPending": 0,
+      "sent": 91,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:55.190Z",
+      "ready": "UP",
+      "healthMs": 1.1,
+      "rssMb": 110.3,
+      "heapUsedMb": 18.9,
+      "cpuPct": 15,
+      "queueDepth": 265,
+      "outboxPending": 0,
+      "sent": 100,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:56.191Z",
+      "ready": "UP",
+      "healthMs": 1.8,
+      "rssMb": 110.7,
+      "heapUsedMb": 16.8,
+      "cpuPct": 15.9,
+      "queueDepth": 290,
+      "outboxPending": 0,
+      "sent": 109,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:57.193Z",
+      "ready": "UP",
+      "healthMs": 2.3,
+      "rssMb": 112.2,
+      "heapUsedMb": 20.1,
+      "cpuPct": 14.1,
+      "queueDepth": 308,
+      "outboxPending": 0,
+      "sent": 117,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:58.196Z",
+      "ready": "UP",
+      "healthMs": 1.1,
+      "rssMb": 112.7,
+      "heapUsedMb": 18.3,
+      "cpuPct": 14.2,
+      "queueDepth": 333,
+      "outboxPending": 0,
+      "sent": 125,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:31:59.198Z",
+      "ready": "UP",
+      "healthMs": 1.6,
+      "rssMb": 113.1,
+      "heapUsedMb": 16.2,
+      "cpuPct": 15.2,
+      "queueDepth": 354,
+      "outboxPending": 0,
+      "sent": 134,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:00.199Z",
+      "ready": "UP",
+      "healthMs": 2.2,
+      "rssMb": 113.4,
+      "heapUsedMb": 19.9,
+      "cpuPct": 20.2,
+      "queueDepth": 372,
+      "outboxPending": 1,
+      "sent": 139,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:01.201Z",
+      "ready": "UP",
+      "healthMs": 1.6,
+      "rssMb": 113.8,
+      "heapUsedMb": 18.2,
+      "cpuPct": 19.5,
+      "queueDepth": 393,
+      "outboxPending": 0,
+      "sent": 148,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:02.203Z",
+      "ready": "UP",
+      "healthMs": 2.2,
+      "rssMb": 114.3,
+      "heapUsedMb": 22.7,
+      "cpuPct": 19.7,
+      "queueDepth": 417,
+      "outboxPending": 0,
+      "sent": 155,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:03.205Z",
+      "ready": "UP",
+      "healthMs": 3,
+      "rssMb": 114.7,
+      "heapUsedMb": 21,
+      "cpuPct": 20.5,
+      "queueDepth": 440,
+      "outboxPending": 1,
+      "sent": 161,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:04.209Z",
+      "ready": "UP",
+      "healthMs": 1.6,
+      "rssMb": 115.2,
+      "heapUsedMb": 19.6,
+      "cpuPct": 19.2,
+      "queueDepth": 460,
+      "outboxPending": 1,
+      "sent": 169,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:05.211Z",
+      "ready": "UP",
+      "healthMs": 3,
+      "rssMb": 116.1,
+      "heapUsedMb": 24.2,
+      "cpuPct": 16,
+      "queueDepth": 482,
+      "outboxPending": 0,
+      "sent": 176,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:06.214Z",
+      "ready": "UP",
+      "healthMs": 1.9,
+      "rssMb": 116.4,
+      "heapUsedMb": 23.1,
+      "cpuPct": 19.2,
+      "queueDepth": 501,
+      "outboxPending": 0,
+      "sent": 184,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:07.216Z",
+      "ready": "UP",
+      "healthMs": 2.2,
+      "rssMb": 116.9,
+      "heapUsedMb": 23.4,
+      "cpuPct": 18.4,
+      "queueDepth": 520,
+      "outboxPending": 0,
+      "sent": 193,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:08.219Z",
+      "ready": "UP",
+      "healthMs": 2.6,
+      "rssMb": 117.6,
+      "heapUsedMb": 24.1,
+      "cpuPct": 20.4,
+      "queueDepth": 539,
+      "outboxPending": 1,
+      "sent": 201,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:09.221Z",
+      "ready": "UP",
+      "healthMs": 1.9,
+      "rssMb": 118.1,
+      "heapUsedMb": 24.7,
+      "cpuPct": 21,
+      "queueDepth": 560,
+      "outboxPending": 1,
+      "sent": 210,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:10.223Z",
+      "ready": "UP",
+      "healthMs": 2.7,
+      "rssMb": 118.7,
+      "heapUsedMb": 24.8,
+      "cpuPct": 22.7,
+      "queueDepth": 577,
+      "outboxPending": 1,
+      "sent": 218,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:11.226Z",
+      "ready": "UP",
+      "healthMs": 2.2,
+      "rssMb": 119.4,
+      "heapUsedMb": 25.3,
+      "cpuPct": 23.4,
+      "queueDepth": 604,
+      "outboxPending": 0,
+      "sent": 227,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:12.228Z",
+      "ready": "UP",
+      "healthMs": 3.7,
+      "rssMb": 120.2,
+      "heapUsedMb": 26.5,
+      "cpuPct": 19.7,
+      "queueDepth": 618,
+      "outboxPending": 0,
+      "sent": 237,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:13.232Z",
+      "ready": "UP",
+      "healthMs": 2.2,
+      "rssMb": 121.3,
+      "heapUsedMb": 15.6,
+      "cpuPct": 23.8,
+      "queueDepth": 640,
+      "outboxPending": 0,
+      "sent": 244,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:14.234Z",
+      "ready": "UP",
+      "healthMs": 3.2,
+      "rssMb": 127.1,
+      "heapUsedMb": 15,
+      "cpuPct": 19.9,
+      "queueDepth": 663,
+      "outboxPending": 0,
+      "sent": 250,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:15.237Z",
+      "ready": "UP",
+      "healthMs": 2.2,
+      "rssMb": 132.7,
+      "heapUsedMb": 15.1,
+      "cpuPct": 21.2,
+      "queueDepth": 686,
+      "outboxPending": 0,
+      "sent": 257,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:16.240Z",
+      "ready": "UP",
+      "healthMs": 3.4,
+      "rssMb": 132.9,
+      "heapUsedMb": 16.7,
+      "cpuPct": 19.2,
+      "queueDepth": 705,
+      "outboxPending": 0,
+      "sent": 266,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:17.243Z",
+      "ready": "UP",
+      "healthMs": 4.4,
+      "rssMb": 133,
+      "heapUsedMb": 16.8,
+      "cpuPct": 15.5,
+      "queueDepth": 725,
+      "outboxPending": 0,
+      "sent": 273,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:18.247Z",
+      "ready": "UP",
+      "healthMs": 3.3,
+      "rssMb": 133.2,
+      "heapUsedMb": 19.8,
+      "cpuPct": 18.3,
+      "queueDepth": 745,
+      "outboxPending": 0,
+      "sent": 283,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:19.250Z",
+      "ready": "UP",
+      "healthMs": 2.2,
+      "rssMb": 133.5,
+      "heapUsedMb": 21.5,
+      "cpuPct": 19.1,
+      "queueDepth": 769,
+      "outboxPending": 1,
+      "sent": 289,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:20.253Z",
+      "ready": "UP",
+      "healthMs": 2.5,
+      "rssMb": 133.7,
+      "heapUsedMb": 23.7,
+      "cpuPct": 17.6,
+      "queueDepth": 788,
+      "outboxPending": 1,
+      "sent": 297,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:21.256Z",
+      "ready": "UP",
+      "healthMs": 3.2,
+      "rssMb": 133.8,
+      "heapUsedMb": 25.5,
+      "cpuPct": 17.5,
+      "queueDepth": 810,
+      "outboxPending": 0,
+      "sent": 305,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:22.259Z",
+      "ready": "UP",
+      "healthMs": 2.9,
+      "rssMb": 134.1,
+      "heapUsedMb": 28.1,
+      "cpuPct": 17.5,
+      "queueDepth": 829,
+      "outboxPending": 0,
+      "sent": 313,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:23.262Z",
+      "ready": "UP",
+      "healthMs": 3.4,
+      "rssMb": 133.1,
+      "heapUsedMb": 18.5,
+      "cpuPct": 16.5,
+      "queueDepth": 850,
+      "outboxPending": 0,
+      "sent": 323,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:24.266Z",
+      "ready": "UP",
+      "healthMs": 2.3,
+      "rssMb": 133.1,
+      "heapUsedMb": 20.2,
+      "cpuPct": 12.9,
+      "queueDepth": 871,
+      "outboxPending": 0,
+      "sent": 329,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:25.269Z",
+      "ready": "UP",
+      "healthMs": 3.3,
+      "rssMb": 133.6,
+      "heapUsedMb": 23.7,
+      "cpuPct": 16.9,
+      "queueDepth": 890,
+      "outboxPending": 0,
+      "sent": 338,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:26.272Z",
+      "ready": "UP",
+      "healthMs": 2.8,
+      "rssMb": 133.8,
+      "heapUsedMb": 27.2,
+      "cpuPct": 21.2,
+      "queueDepth": 911,
+      "outboxPending": 0,
+      "sent": 346,
+      "openAlerts": 0
+    },
+    {
+      "t": "2026-12-02T13:32:27.276Z",
+      "ready": "UP",
+      "healthMs": 3.9,
+      "rssMb": 134.2,
+      "heapUsedMb": 31.1,
+      "cpuPct": 18.1,
+      "queueDepth": 929,
+      "outboxPending": 0,
+      "sent": 354,
+      "openAlerts": 0
+    }
+  ]
+}

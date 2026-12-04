@@ -1,0 +1,51 @@
+# Test run 20261202T132538Z | commit d8d12d5 (week13-14-baseline) | node v22.23.5
+▶ Authentication
+  ✔ AU-01 valid login returns a short-lived bearer token (44.056747ms)
+  ✔ AU-02 wrong password and unknown user return the same generic 401 (54.576772ms)
+  ✔ AU-03 missing token -> 401 UNAUTHENTICATED (1.819065ms)
+  ✔ AU-04 altered token (payload role changed to STAFF) -> 401 (29.051545ms)
+  ✔ AU-05 expired token -> 401 TOKEN_EXPIRED (1.427942ms)
+  ✔ AU-06 token signed with a different (invalid) key -> 401 (1.314293ms)
+  ✔ AU-07 "alg: none" token -> 401 (2.153167ms)
+  ✔ AU-08 logout revokes the token (27.821989ms)
+  ✔ AU-09 deactivated account is refused even with an unexpired token (29.339553ms)
+✔ Authentication (348.352446ms)
+▶ Authorization (role-based, server-side)
+  ✔ AZ-01 student cannot read the verifier queue -> 403 (1.60161ms)
+  ✔ AZ-02 verifier cannot submit a payment reference -> 403 (1.616922ms)
+  ✔ AZ-03 student and verifier cannot use staff endpoints -> 403 (2.910434ms)
+  ✔ AZ-04 student cannot read another student's submission -> 404 (no existence leak) (3.797903ms)
+  ✔ AZ-05 verifier cannot view or decide an item assigned to another verifier -> 403 (5.413278ms)
+  ✔ AZ-06 staff cannot submit on behalf of a student -> 403 (2.604955ms)
+✔ Authorization (role-based, server-side) (304.376846ms)
+▶ Cryptographic controls (unit)
+  ✔ CR-01 AES-256-GCM round trip of the reference (0.313276ms)
+  ✔ CR-02 altered ciphertext fails authentication (0.200245ms)
+  ✔ CR-03 ciphertext moved to another record (different AAD) fails (0.084055ms)
+  ✔ CR-04 key rotation: records under the old key still decrypt; new records use the new key (0.226865ms)
+  ✔ CR-05 fingerprint is keyed: same reference + different key gives a different value (0.105406ms)
+  ✔ CR-06 passwords are stored as salted scrypt hashes (121.131541ms)
+  ✔ CR-07 service refuses to start with a placeholder or short secret (0.627066ms)
+  ✔ CR-08 token verification rejects wrong audience (0.276521ms)
+✔ Cryptographic controls (unit) (123.1276ms)
+▶ Message authentication of notifications
+  ✔ MS-01 correctly signed message is accepted (4.432356ms)
+  ✔ MS-02 altered message body is rejected (SIGNATURE_MISMATCH) (1.607157ms)
+  ✔ MS-03 replayed message with an old timestamp is rejected (TIMESTAMP_OUT_OF_WINDOW) (1.153078ms)
+  ✔ MS-04 message signed with the wrong key is rejected (1.106275ms)
+  ✔ MS-05 duplicate delivery of the same eventId is processed once (2.049715ms)
+  ✔ MS-06 verifySignedBody rejects a missing signature (0.093399ms)
+✔ Message authentication of notifications (160.647917ms)
+▶ Data minimization and safe logging
+  ✔ DM-01 full reference, password and tokens never appear in logs; reference is encrypted at rest (8.07915ms)
+  ✔ DM-02 student responses never include ciphertext, fingerprint, verifier id or full reference (1.975593ms)
+  ✔ DM-03 unexpected server error returns a generic message with a correlation id only (1.358689ms)
+✔ Data minimization and safe logging (269.510961ms)
+ℹ tests 32
+ℹ suites 5
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1304.719078

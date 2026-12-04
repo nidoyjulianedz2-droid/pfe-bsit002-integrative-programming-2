@@ -1,0 +1,23 @@
+{
+  "name": "payverify-queue-api",
+  "version": "1.0.0",
+  "description": "Project 31 - Payment Verification Queue: backend API (Node.js, no third-party runtime dependencies)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "secrets:dev": "node scripts/gen-dev-secrets.js",
+    "cert:dev": "sh scripts/gen-dev-cert.sh",
+    "seed": "node --disable-warning=ExperimentalWarning --env-file=.env.local scripts/seed.js",
+    "start": "node --disable-warning=ExperimentalWarning --env-file=.env.local src/server.js",
+    "notify-sim": "node --env-file=.env.local src/notify-sim/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-reporter=spec test/*.test.js",
+    "demo:automation": "node --disable-warning=ExperimentalWarning scripts/demo-automation.js",
+    "perf": "node --disable-warning=ExperimentalWarning scripts/perf.js",
+    "scan:secrets": "sh scripts/secret-scan.sh",
+    "drill:recovery": "node --disable-warning=ExperimentalWarning scripts/recovery-drill.js",
+    "evidence:security": "node --disable-warning=ExperimentalWarning scripts/security-evidence.js"
+  }
+}

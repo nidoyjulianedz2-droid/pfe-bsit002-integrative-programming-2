@@ -1,0 +1,12 @@
+{
+  "name": "PayVerify - Payment Verification Queue",
+  "short_name": "PayVerify",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1F5F8B",
+  "description": "Project 31 Flutter Web client (controlled test environment).",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "icons": []
+}

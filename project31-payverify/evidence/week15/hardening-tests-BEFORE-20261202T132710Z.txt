@@ -1,0 +1,132 @@
+# BEFORE hardening | 20261202T132710Z | commit 27f8862 | node v22.23.5
+▶ Hardening
+  ✖ HT-01 repeated failed logins are throttled (429 + Retry-After), even if the next attempt has the right password (167.490229ms)
+  ✖ HT-02 oversized request body is refused with 413 before parsing (4.021976ms)
+  ✖ HT-03 JSON endpoints refuse other content types with 415 (3.293689ms)
+  ✖ HT-04 API responses carry security headers and are not cached (2.595624ms)
+  ✖ HT-05 CORS allows only configured origins (2.845481ms)
+  ✖ HT-06 crash recovery: a notification left in SENDING by a crashed worker is reclaimed after its lease and delivered (310.905755ms)
+  ✔ HT-07 concurrent identical submissions with one Idempotency-Key create exactly one record (8.769172ms)
+  ✔ HT-08 double-clicked decision: one succeeds, the other gets 409 and no second notification is queued (6.946932ms)
+✖ Hardening (774.803624ms)
+ℹ tests 8
+ℹ suites 1
+ℹ pass 2
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 881.409952
+
+✖ failing tests:
+
+test at test/hardening.test.js:16:3
+✖ HT-01 repeated failed logins are throttled (429 + Retry-After), even if the next attempt has the right password (167.490229ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 429
+  
+      at TestContext.<anonymous> (file:///home/claude/payverify-queue/backend/test/hardening.test.js:22:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1442:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 429,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/hardening.test.js:29:3
+✖ HT-02 oversized request body is refused with 413 before parsing (4.021976ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 413
+  
+      at TestContext.<anonymous> (file:///home/claude/payverify-queue/backend/test/hardening.test.js:32:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 413,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/hardening.test.js:36:3
+✖ HT-03 JSON endpoints refuse other content types with 415 (3.293689ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 415
+  
+      at TestContext.<anonymous> (file:///home/claude/payverify-queue/backend/test/hardening.test.js:38:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 415,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/hardening.test.js:42:3
+✖ HT-04 API responses carry security headers and are not cached (2.595624ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'nosniff'
+  
+      at TestContext.<anonymous> (file:///home/claude/payverify-queue/backend/test/hardening.test.js:44:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'nosniff',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/hardening.test.js:51:3
+✖ HT-05 CORS allows only configured origins (2.845481ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '*'
+  - 'http://localhost:5000'
+  
+      at TestContext.<anonymous> (file:///home/claude/payverify-queue/backend/test/hardening.test.js:53:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '*',
+    expected: 'http://localhost:5000',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/hardening.test.js:58:3
+✖ HT-06 crash recovery: a notification left in SENDING by a crashed worker is reclaimed after its lease and delivered (310.905755ms)
+  AssertionError [ERR_ASSERTION]: stuck SENDING row must not be silently lost
+  
+  'SENDING' !== 'SENT'
+  
+      at TestContext.<anonymous> (file:///home/claude/payverify-queue/backend/test/hardening.test.js:67:12)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'SENDING',
+    expected: 'SENT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

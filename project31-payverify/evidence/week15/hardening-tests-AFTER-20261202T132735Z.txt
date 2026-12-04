@@ -1,0 +1,19 @@
+# AFTER hardening (rerun of original failures) | 20261202T132735Z | working tree on top of 27f8862 | node v22.23.5
+▶ Hardening
+  ✔ HT-01 repeated failed logins are throttled (429 + Retry-After), even if the next attempt has the right password (162.258976ms)
+  ✔ HT-02 oversized request body is refused with 413 before parsing (2.287564ms)
+  ✔ HT-03 JSON endpoints refuse other content types with 415 (1.560846ms)
+  ✔ HT-04 API responses carry security headers and are not cached (1.422868ms)
+  ✔ HT-05 CORS allows only configured origins (2.518879ms)
+  ✔ HT-06 crash recovery: a notification left in SENDING by a crashed worker is reclaimed after its lease and delivered (8.529243ms)
+  ✔ HT-07 concurrent identical submissions with one Idempotency-Key create exactly one record (6.241981ms)
+  ✔ HT-08 double-clicked decision: one succeeds, the other gets 409 and no second notification is queued (5.937268ms)
+✔ Hardening (453.41289ms)
+ℹ tests 8
+ℹ suites 1
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 562.127021

@@ -1,0 +1,13 @@
+stateDiagram-v2
+  [*] --> QUEUED: submit (unique reference)
+  [*] --> EXCEPTION: submit (reference matches another student's active item)
+  QUEUED --> PENDING_REVIEW: auto-assign
+  PENDING_REVIEW --> VERIFIED: verifier VERIFY
+  PENDING_REVIEW --> REJECTED: verifier REJECT + reason
+  PENDING_REVIEW --> EXCEPTION: verifier EXCEPTION + reason
+  EXCEPTION --> QUEUED: staff REQUEUE
+  EXCEPTION --> REJECTED: staff REJECT
+  VERIFIED --> ACKNOWLEDGED: student acknowledges
+  REJECTED --> ACKNOWLEDGED: student acknowledges
+  ACKNOWLEDGED --> CLOSED: staff closes
+  CLOSED --> [*]

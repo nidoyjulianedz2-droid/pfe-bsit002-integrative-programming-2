@@ -1,0 +1,29 @@
+# Secrets and local runtime data - never commit
+backend/.env.local
+backend/.env
+backend/certs/
+backend/data/
+backend/logs/
+*.db
+*.db-wal
+*.db-shm
+
+# Node
+node_modules/
+
+# Flutter / Dart
+frontend/.dart_tool/
+frontend/.packages
+frontend/build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/pubspec.lock.bak
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+evidence/scratch/
+
+# Transfer files
+*.bundle
